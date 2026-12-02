@@ -1,0 +1,254 @@
+=== Starting Comprehensive Live Verification for HCIP_Adv_VLAN_Lab4 ===
+
+--- 1. Checking S3 Super-VLAN (Vlan100), Private-VLAN Mapping & Gateway Pings ---
+
+=======================================================
+               NODE: S3 (192.168.56.102:5000)
+=======================================================
+
+>>> Running: show vlan private-vlan
+show vlan private-vlan
+
+
+
+Primary Secondary Type              Ports
+
+------- --------- ----------------- ------------------------------------------
+
+100     10        community         
+
+100     20        community         
+
+
+
+S3#
+
+S3#
+
+>>> Running: show ip interface brief | include Vlan
+show ip interface brief | include Vlan
+
+Vlan1                  unassigned      YES unset  administratively down down    
+
+Vlan100                172.16.1.254    YES NVRAM  up                    up      
+
+Vlan200                172.16.200.33   YES NVRAM  up                    up      
+
+S3#
+
+S3#
+
+>>> Running: ping 172.16.1.10 repeat 3 timeout 1
+ping 172.16.1.10 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.1.10, timeout is 1 seconds:
+
+!!!
+
+Success rate is 100 percent (3/3), round-trip min/avg/max = 3/5/9 ms
+
+S3#
+
+>>> Running: ping 172.16.1.20 repeat 3 timeout 1
+ping 172.16.1.20 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.1.20, timeout is 1 seconds:
+
+.!!
+
+Success rate is 66 percent (2/3), round-trip min/avg/max = 3/3/3 ms
+
+S3#
+
+--- 2. Checking Inter-Sub-VLAN Communication & Proxy ARP (R1 & R2) ---
+
+=======================================================
+               NODE: R1 (192.168.56.102:5009)
+=======================================================
+
+>>> Running: ping 172.16.1.20 repeat 3 timeout 1
+ping 172.16.1.20 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.1.20, timeout is 1 seconds:
+
+..!
+
+Success rate is 33 percent (1/3), round-trip min/avg/max = 8/8/8 ms
+
+R1#
+
+>>> Running: show ip arp
+show ip arp
+
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+
+Internet  172.16.1.10             -   aabb.cc00.0400  ARPA   Ethernet0/0
+
+Internet  172.16.1.20             0   aabb.cc80.0100  ARPA   Ethernet0/0
+
+Internet  172.16.1.254            0   aabb.cc80.0100  ARPA   Ethernet0/0
+
+R1#
+
+R1#
+
+=======================================================
+               NODE: R2 (192.168.56.102:5010)
+=======================================================
+
+>>> Running: ping 172.16.1.10 repeat 3 timeout 1
+ping 172.16.1.10 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.1.10, timeout is 1 seconds:
+
+!!!
+
+Success rate is 100 percent (3/3), round-trip min/avg/max = 20/39/65 ms
+
+R2#
+
+>>> Running: show ip arp
+show ip arp
+
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+
+Internet  172.16.1.10             0   aabb.cc80.0100  ARPA   Ethernet0/0
+
+Internet  172.16.1.20             -   aabb.cc00.0500  ARPA   Ethernet0/0
+
+Internet  172.16.1.254            0   aabb.cc80.0100  ARPA   Ethernet0/0
+
+R2#
+
+R2#
+
+--- 3. Checking S2 MUX VLAN (Private VLAN) Configuration ---
+
+=======================================================
+               NODE: S2 (192.168.56.102:5002)
+=======================================================
+
+>>> Running: show vlan private-vlan
+show vlan private-vlan
+
+
+
+Primary Secondary Type              Ports
+
+------- --------- ----------------- ------------------------------------------
+
+200     201       community         Et0/0, Et0/1
+
+200     202       isolated          Et0/0, Et0/2
+
+
+
+S2#
+
+S2#
+
+--- 4. Checking MUX VLAN Group & Separate Isolation (R3 & R4) ---
+
+=======================================================
+               NODE: R3 (192.168.56.102:5011)
+=======================================================
+
+>>> Running: ping 172.16.1.10 repeat 3 timeout 1
+ping 172.16.1.10 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.1.10, timeout is 1 seconds:
+
+!!!
+
+Success rate is 100 percent (3/3), round-trip min/avg/max = 25/30/35 ms
+
+R3#
+
+>>> Running: ping 172.16.200.4 repeat 3 timeout 1
+ping 172.16.200.4 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.200.4, timeout is 1 seconds:
+
+...
+
+Success rate is 0 percent (0/3)
+
+R3#
+
+=======================================================
+               NODE: R4 (192.168.56.102:5012)
+=======================================================
+
+>>> Running: ping 172.16.1.10 repeat 3 timeout 1
+ping 172.16.1.10 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.1.10, timeout is 1 seconds:
+
+!!!
+
+Success rate is 100 percent (3/3), round-trip min/avg/max = 21/24/28 ms
+
+R4#
+
+>>> Running: ping 172.16.200.3 repeat 3 timeout 1
+ping 172.16.200.3 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.200.3, timeout is 1 seconds:
+
+...
+
+Success rate is 0 percent (0/3)
+
+R4#
+
+--- 5. Checking External Communication to MUX VLANs (R1 -> R3 & R4) ---
+
+=======================================================
+               NODE: R1 (192.168.56.102:5009)
+=======================================================
+
+>>> Running: ping 172.16.200.3 repeat 3 timeout 1
+ping 172.16.200.3 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.200.3, timeout is 1 seconds:
+
+!!!
+
+Success rate is 100 percent (3/3), round-trip min/avg/max = 13/32/46 ms
+
+R1#
+
+>>> Running: ping 172.16.200.4 repeat 3 timeout 1
+ping 172.16.200.4 repeat 3 timeout 1
+
+Type escape sequence to abort.
+
+Sending 3, 100-byte ICMP Echos to 172.16.200.4, timeout is 1 seconds:
+
+!!!
+
+Success rate is 100 percent (3/3), round-trip min/avg/max = 6/10/16 ms
+
+R1#
+
+=======================================================
+      LIVE VERIFICATION EXECUTION COMPLETE
+=======================================================
